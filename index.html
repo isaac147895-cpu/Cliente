@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pedidos — Cafetería</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #FF6B35;
+      --primary-dark: #E55A2B;
+      --secondary: #FFA726;
+      --accent: #4ECDC4;
+      --dark: #2D3047;
+      --darker: #1A1B2E;
+      --light: #FDF6E3;
+      --gray: #A8A8A8;
+      --success: #4CAF50;
+      --warning: #FF9800;
+      --danger: #F44336;
+      --card-bg: rgba(255, 255, 255, 0.9);
+      --border-radius: 16px;
+      --shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, #FFE8D6 0%, #FFD7BA 100%);
+      color: var(--dark);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+      padding: 2rem;
+      background: var(--card-bg);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 1rem;
+    }
+
+    .logo i {
+      font-size: 3rem;
+      color: var(--primary);
+      filter: drop-shadow(0 0 10px rgba(255, 107, 53, 0.3));
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      color: var(--dark);
+      font-size: 1.1rem;
+      max-width: 500px;
+      margin: 0 auto;
+      opacity: 0.8;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      transition: var(--transition);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 1rem;
+      font-size: 1.25rem;
+      color: var(--primary);
+    }
+
+    .card-title i {
+      font-size: 1.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: var(--dark);
+    }
+
+    .input-group {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-group i {
+      position: absolute;
+      left: 15px;
+      color: var(--primary);
+      z-index: 1;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 12px 15px 12px 45px;
+      background: rgba(255, 255, 255, 0.8);
+      border: 2px solid rgba(255, 107, 53, 0.2);
+      border-radius: var(--border-radius);
+      color: var(--dark);
+      font-size: 1rem;
+      transition: var(--transition);
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.2);
+      background: white;
+    }
+
+    input.error {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(244, 67, 54, 0.2);
+    }
+
+    .error-message {
+      color: var(--danger);
+      font-size: 0.875rem;
+      margin-top: 5px;
+      display: none;
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .menu-item {
+      position: relative;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: var(--border-radius);
+      padding: 1rem;
+      transition: var(--transition);
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+
+    .menu-item:hover {
+      background: white;
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .menu-item.selected {
+      border-color: var(--primary);
+      background: rgba(255, 107, 53, 0.1);
+    }
+
+    .menu-item-content {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .menu-item-icon {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 107, 53, 0.2);
+      border-radius: 10px;
+      color: var(--primary);
+    }
+
+    .menu-item-text {
+      flex: 1;
+    }
+
+    .menu-item-name {
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .menu-item-price {
+      font-size: 0.875rem;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .checkmark {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--gray);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+    .menu-item.selected .checkmark {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .menu-item.selected .checkmark::after {
+      content: "✓";
+      color: white;
+      font-size: 12px;
+    }
+
+    .selected-items {
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .selected-items h3 {
+      margin-bottom: 0.75rem;
+      font-size: 1.1rem;
+      color: var(--dark);
+    }
+
+    .selected-items-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .selected-item {
+      background: var(--primary);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-size: 0.875rem;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: var(--transition);
+    }
+
+    .selected-item:hover {
+      transform: scale(1.05);
+    }
+
+    .selected-item i {
+      cursor: pointer;
+      font-size: 0.75rem;
+    }
+
+    .total-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 2px dashed var(--primary);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--dark);
+    }
+
+    .total-amount {
+      color: var(--primary);
+      font-size: 1.5rem;
+    }
+
+    .yape-section {
+      background: rgba(78, 205, 196, 0.1);
+      border-radius: var(--border-radius);
+      padding: 1.5rem;
+      margin-top: 1rem;
+    }
+
+    .yape-info {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .yape-qr {
+      width: 120px;
+      height: 120px;
+      background: white;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      color: var(--accent);
+    }
+
+    .yape-details {
+      flex: 1;
+    }
+
+    .yape-details h4 {
+      margin-bottom: 0.5rem;
+      color: var(--dark);
+    }
+
+    .yape-number {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+
+    .payment-confirmation {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 1rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 15px 30px;
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      color: white;
+      border: none;
+      border-radius: var(--border-radius);
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      width: 100%;
+      box-shadow: var(--shadow);
+      margin-top: 1rem;
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn:active {
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      background: var(--gray);
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn i {
+      font-size: 1.2rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem;
+      color: var(--gray);
+    }
+
+    .empty-state i {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      color: rgba(0, 0, 0, 0.1);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(0, 0, 0, 0.1);
+      color: var(--dark);
+      font-size: 0.875rem;
+      width: 100%;
+      opacity: 0.7;
+    }
+
+    @media (max-width: 600px) {
+      .menu-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .card {
+        padding: 1rem;
+      }
+      
+      h1 {
+        font-size: 2rem;
+      }
+      
+      body {
+        padding: 10px;
+      }
+      
+      .yape-info {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+
+    /* Animaciones */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.5s ease forwards;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">
+        <i class="fas fa-mug-hot"></i>
+      </div>
+      <h1>Cafetería Fralia</h1>
+      <p class="subtitle">Disfruta de nuestros productos con un sistema de pedidos rápido y seguro</p>
+    </header>
+
+    <main>
+      <div class="card">
+        <div class="card-title">
+          <i class="fas fa-chair"></i>
+          <span>Número de Mesa</span>
+        </div>
+        <div class="form-group">
+          <label for="mesa">Mesa <span style="color: var(--danger)">*</span></label>
+          <div class="input-group">
+            <i class="fas fa-table"></i>
+            <input type="number" id="mesa" placeholder="Ingresa el número de tu mesa" min="1" max="20">
+          </div>
+          <div class="error-message" id="mesa-error">Por favor, ingresa un número de mesa válido (1-20)</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <i class="fas fa-utensils"></i>
+          <span>Menú</span>
+        </div>
+        <p style="margin-bottom: 1rem; color: var(--dark); opacity: 0.8;">Selecciona los productos que deseas ordenar:</p>
+        
+        <div class="menu-grid" id="menu-grid">
+          <!-- Los elementos del menú se generarán con JavaScript -->
+        </div>
+        
+        <div class="selected-items">
+          <h3>Productos seleccionados:</h3>
+          <div class="selected-items-list" id="selected-items-list">
+            <div class="empty-state" id="empty-selection">
+              <i class="fas fa-shopping-basket"></i>
+              <p>No has seleccionado ningún producto</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="total-section">
+          <span>Total a pagar:</span>
+          <span class="total-amount" id="total-amount">$0.00</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <i class="fas fa-mobile-alt"></i>
+          <span>Pago con Yape</span>
+        </div>
+        <p style="margin-bottom: 1rem; color: var(--dark); opacity: 0.8;">Realiza el pago escaneando el código QR:</p>
+        
+        <div class="yape-section">
+          <div class="yape-info">
+            <div class="yape-qr">
+              <i class="fas fa-qrcode"></i>
+            </div>
+            <div class="yape-details">
+              <h4>Paga con Yape</h4>
+              <div class="yape-number">+51 987 654 321</div>
+              <p>Escanea el código QR o envía el pago al número indicado. Luego confirma tu pago.</p>
+            </div>
+          </div>
+          <div class="payment-confirmation">
+            <input type="checkbox" id="pago-confirmado">
+            <label for="pago-confirmado">He realizado el pago con Yape</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <i class="fas fa-sticky-note"></i>
+          <span>Notas Adicionales</span>
+        </div>
+        <div class="form-group">
+          <label for="nota">Instrucciones especiales para la cocina</label>
+          <div class="input-group">
+            <i class="fas fa-edit"></i>
+            <textarea id="nota" placeholder="Ej: Sin cebolla, bien cocido, etc."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn" id="enviar-pedido" disabled>
+        <i class="fas fa-paper-plane"></i>
+        <span>Enviar Pedido</span>
+      </button>
+    </main>
+
+    <footer>
+      <p>© 2023 Cafetería Delicioso — Todos los derechos reservados</p>
+    </footer>
+  </div>
+
+  <script>
+    // Datos del menú
+    const menuItems = [
+      { id: 1, name: "Café", price: 2.50, icon: "fa-coffee" },
+      { id: 2, name: "salchipapa", price: 6.00, icon: "fa-mug-hot" },
+      { id: 3, name: "Sándwich de pollo", price: 6.00, icon: "fa-hamburger" },
+      { id: 4, name: "Tres leches", price: 6.00, icon: "fa-leaf" },
+      { id: 5, name: "Pay", price: 6.00, icon: "fa-glass-whiskey" },
+      { id: 6, name: "Torta de Chocolate", price: 4.50, icon: "fa-birthday-cake" },
+      { id: 7, name: "limonada", price: 2.00, icon: "fa-mug-hot" },
+      { id: 8, name: "hamburgesas", price: 6.00, icon: "fa-bread-slice" }
+    ];
+
+    // Array para almacenar productos seleccionados
+    let selectedItems = [];
+    let mesaValida = false;
+
+    // Generar el menú
+    function generateMenu() {
+      const menuGrid = document.getElementById('menu-grid');
+      
+      menuItems.forEach(item => {
+        const menuItem = document.createElement('div');
+        menuItem.className = 'menu-item';
+        menuItem.setAttribute('data-id', item.id);
+        
+        menuItem.innerHTML = `
+          <div class="menu-item-content">
+            <div class="menu-item-icon">
+              <i class="fas ${item.icon}"></i>
+            </div>
+            <div class="menu-item-text">
+              <div class="menu-item-name">${item.name}</div>
+              <div class="menu-item-price">$${item.price.toFixed(2)}</div>
+            </div>
+            <div class="checkmark"></div>
+          </div>
+        `;
+        
+        menuItem.addEventListener('click', function() {
+          toggleMenuItem(this, item);
+        });
+        
+        menuGrid.appendChild(menuItem);
+      });
+    }
+
+    // Alternar selección de item del menú
+    function toggleMenuItem(menuItem, item) {
+      const itemId = item.id;
+      const isSelected = menuItem.classList.contains('selected');
+      
+      if (isSelected) {
+        // Deseleccionar
+        menuItem.classList.remove('selected');
+        selectedItems = selectedItems.filter(selectedItem => selectedItem.id !== itemId);
+      } else {
+        // Seleccionar
+        menuItem.classList.add('selected');
+        selectedItems.push(item);
+      }
+      
+      updateSelectedItems();
+      updateTotal();
+      validateForm();
+    }
+
+    // Actualizar la lista de productos seleccionados
+    function updateSelectedItems() {
+      const selectedItemsList = document.getElementById('selected-items-list');
+      const emptySelection = document.getElementById('empty-selection');
+      
+      if (selectedItems.length === 0) {
+        emptySelection.style.display = 'block';
+        selectedItemsList.innerHTML = '';
+        selectedItemsList.appendChild(emptySelection);
+      } else {
+        emptySelection.style.display = 'none';
+        selectedItemsList.innerHTML = '';
+        
+        selectedItems.forEach(item => {
+          const selectedItem = document.createElement('div');
+          selectedItem.className = 'selected-item';
+          selectedItem.innerHTML = `
+            <span>${item.name}</span>
+            <i class="fas fa-times" data-id="${item.id}"></i>
+          `;
+          selectedItemsList.appendChild(selectedItem);
+        });
+        
+        // Agregar event listeners para eliminar items
+        document.querySelectorAll('.selected-item i').forEach(icon => {
+          icon.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const itemId = parseInt(this.getAttribute('data-id'));
+            removeSelectedItem(itemId);
+          });
+        });
+      }
+    }
+
+    // Eliminar item seleccionado
+    function removeSelectedItem(itemId) {
+      // Remover del array
+      selectedItems = selectedItems.filter(item => item.id !== itemId);
+      
+      // Remover la clase selected del elemento del menú
+      const menuItem = document.querySelector(`.menu-item[data-id="${itemId}"]`);
+      if (menuItem) {
+        menuItem.classList.remove('selected');
+      }
+      
+      updateSelectedItems();
+      updateTotal();
+      validateForm();
+    }
+
+    // Actualizar el total
+    function updateTotal() {
+      const totalAmount = document.getElementById('total-amount');
+      const total = selectedItems.reduce((sum, item) => sum + item.price, 0);
+      totalAmount.textContent = `$${total.toFixed(2)}`;
+    }
+
+    // Validar número de mesa
+    function validateMesa() {
+      const mesaInput = document.getElementById('mesa');
+      const mesaError = document.getElementById('mesa-error');
+      const mesaValue = parseInt(mesaInput.value);
+      
+      if (isNaN(mesaValue) || mesaValue < 1 || mesaValue > 20) {
+        mesaInput.classList.add('error');
+        mesaError.style.display = 'block';
+        mesaValida = false;
+      } else {
+        mesaInput.classList.remove('error');
+        mesaError.style.display = 'none';
+        mesaValida = true;
+      }
+      
+      validateForm();
+    }
+
+    // Validar formulario completo
+    function validateForm() {
+      const enviarBtn = document.getElementById('enviar-pedido');
+      const pagoConfirmado = document.getElementById('pago-confirmado');
+      
+      // Solo necesitamos validar mesa, productos seleccionados y confirmación de pago
+      const formValido = mesaValida && selectedItems.length > 0 && pagoConfirmado.checked;
+      
+      enviarBtn.disabled = !formValido;
+    }
+
+    // Función para enviar el pedido
+    function enviarPedido() {
+      if (!mesaValida || selectedItems.length === 0) {
+        alert("Por favor, completa todos los campos obligatorios");
+        return;
+      }
+
+      try {
+        // Obtener pedidos existentes
+        let pedidos = [];
+        try {
+          pedidos = JSON.parse(localStorage.getItem('pedidos') || '[]');
+        } catch (e) {
+          console.error("Error al cargar pedidos:", e);
+          pedidos = [];
+        }
+        
+        // Crear nuevo pedido
+        const nuevoPedido = {
+          id: 'PED-' + Date.now(),
+          mesa: document.getElementById('mesa').value,
+          items: selectedItems.map(item => item.name),
+          total: selectedItems.reduce((sum, item) => sum + item.price, 0),
+          nota: document.getElementById('nota').value,
+          metodoPago: 'yape',
+          status: 'pendiente',
+          timestamp: new Date().toISOString()
+        };
+        
+        // Guardar en localStorage
+        pedidos.push(nuevoPedido);
+        localStorage.setItem('pedidos', JSON.stringify(pedidos));
+        
+        alert(`✅ Pedido enviado con éxito!\nID: ${nuevoPedido.id}\nMesa: ${nuevoPedido.mesa}\nTotal: $${nuevoPedido.total.toFixed(2)}`);
+        
+        // Limpiar formulario
+        selectedItems = [];
+        document.querySelectorAll('.menu-item').forEach(item => {
+          item.classList.remove('selected');
+        });
+        document.getElementById('mesa').value = '';
+        document.getElementById('nota').value = '';
+        document.getElementById('pago-confirmado').checked = false;
+        
+        updateSelectedItems();
+        updateTotal();
+        validateForm();
+      } catch (error) {
+        console.error("Error al enviar el pedido:", error);
+        alert("❌ Error al enviar el pedido. Inténtalo de nuevo.");
+      }
+    }
+
+    // Inicializar la aplicación
+    document.addEventListener('DOMContentLoaded', function() {
+      generateMenu();
+      
+      // Validar mesa al cambiar
+      document.getElementById('mesa').addEventListener('input', validateMesa);
+      
+      // Validar cuando se confirma pago con Yape
+      document.getElementById('pago-confirmado').addEventListener('change', validateForm);
+      
+      // Asignar evento al botón de enviar
+      document.getElementById('enviar-pedido').addEventListener('click', enviarPedido);
+    });
+  </script>
+</body>
+</html>
